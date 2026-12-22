@@ -1,0 +1,20 @@
+name: Quiet submodule removal test
+on:
+  push:
+    branches: [ci-proof/quiet-submodule-removal]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: cristim/darling-shared_github_actions@ci-proof/quiet-submodule-removal
+      with:
+        submodule-path: src/external/zip
+    - name: Check that the submodule is this repository at this commit
+      run: |
+        test "$(git -C src/external/zip rev-parse HEAD)" = "$GITHUB_SHA"
+        test -z "$(git -C src/external/zip status --porcelain --ignored)"
+        test -f src/external/zip/.github/workflows/quiet-removal-test.yml
+        echo "submodule replaced"
